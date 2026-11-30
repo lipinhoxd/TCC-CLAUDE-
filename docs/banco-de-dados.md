@@ -10,8 +10,9 @@
   esquema, às transações e aos testes desta atividade; o esquema é pequeno e o SQL explícito é fácil
   de revisar.
 - **Limitações:** um único escritor por vez e banco em arquivo local, o que restringe produção com
-  várias instâncias. Migrar para PostgreSQL fica como trabalho futuro. O módulo `node:sqlite` é
-  recente: conferir seu estágio de estabilidade na documentação do Node.js [A CONFERIR].
+  várias instâncias. Migrar para PostgreSQL fica como trabalho futuro. O módulo `node:sqlite` está
+  marcado na documentação do Node.js como *release candidate* (estabilidade 1.2), conforme consultado nas
+  versões 25.8 e 27.
 
 ## Como usar
 

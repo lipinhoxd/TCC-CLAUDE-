@@ -1,12 +1,13 @@
 # Diagramas (Mermaid)
 
-Todos os diagramas derivam de documentos reais do projeto. Nenhum esquema físico foi inventado:
-o banco do experimento principal **ainda não existe** (AGT-002 não executada).
+Versão do repositório documentada: commit `b88313a` (27/11/2026), experimento principal (Claude Code).
+Os diagramas abaixo foram extraídos do sistema implementado e substituem a versão anterior, que era
+conceitual e anterior à AGT-002 (permanece no histórico do Git). O piloto com o Codex está no repositório
+TCC-IA-EXCURSOES (marcação `piloto-codex`) e não é representado aqui.
 
-## 1. Modelo entidade-relacionamento **conceitual**
+## 1. Esquema físico do banco de dados (Figura 1 do TCC)
 
-Fonte: `docs/especificacao/06-MODELO-DE-DADOS.md` (TCC, Seção 4.7). **É conceitual, não o esquema do
-banco.** O ER do esquema real será gerado depois da AGT-002.
+Fonte: `server/db/migrations.ts`, versões 1 a 5 (onze tabelas; a tabela de controle `schema_migrations` não aparece).
 
 ```mermaid
 erDiagram
@@ -15,136 +16,155 @@ erDiagram
     RESERVA ||--o{ PAGAMENTO : "tem"
     RESERVA ||--o{ RETENCAO_VAGA : "gera"
     RESERVA ||--o{ REEMBOLSO : "pode gerar"
-    USUARIO ||--o{ SESSAO_TOKEN : "possui"
-    HISTORICO_AUDITORIA }o..o{ USUARIO : "referencia"
-    HISTORICO_AUDITORIA }o..o{ EXCURSAO : "referencia"
-    HISTORICO_AUDITORIA }o..o{ RESERVA : "referencia"
-
+    PAGAMENTO |o--o{ REEMBOLSO : "origina (pendencia)"
+    USUARIO ||--o{ SESSAO : "possui"
+    USUARIO ||--o{ TOKEN_ACESSO : "possui"
+    USUARIO |o--o{ AUDITORIA : "e ator de"
+    USUARIO ||--o{ MENSAGEM : "recebe"
+    RESERVA ||--o{ MENSAGEM : "refere-se a"
+    AUDITORIA ||--o| MENSAGEM : "origina"
     USUARIO {
-        texto nome_completo
-        texto cpf "unico"
-        texto email "unico"
-        data data_nascimento
-        texto telefone_whatsapp
-        texto hash_senha
-        texto perfil
+        int id PK
+        text cpf UK
+        text email UK
+        text perfil "passageiro | administrador"
     }
     EXCURSAO {
-        texto nome
-        texto local
-        data datas_inicial_final
-        inteiro capacidade
-        inteiro preco_centavos
-        booleano parcelamento
-        texto situacao
+        int id PK
+        int capacidade
+        int vagas_ocupadas
+        int preco_centavos
+        text situacao "rascunho | publicada | encerrada | cancelada"
     }
     RESERVA {
-        texto modalidade
-        texto situacao
+        int id PK
+        int usuario_id FK
+        int excursao_id FK
+        text modalidade "integral | parcelada"
+        text situacao "aguardando_pagamento | pronto_para_embarque | concluida | cancelada"
+        text motivo_cancelamento "inadimplencia"
     }
     PAGAMENTO {
-        texto parcela
-        inteiro valor_centavos
-        texto situacao
+        int id PK
+        int reserva_id FK
+        text parcela "unica | primeira | segunda"
+        int valor_centavos
+        text situacao "pendente | confirmado | falhou | estornado"
+        text pendencia_administrativa
     }
     RETENCAO_VAGA {
-        instante criacao
-        instante expiracao
-        texto situacao
+        int id PK
+        int reserva_id FK
+        text expira_em
+        text situacao "ativa | confirmada | expirada | cancelada"
     }
     REEMBOLSO {
-        inteiro valor_centavos
-        decimal percentual
-        texto situacao
+        int id PK
+        int reserva_id FK
+        int pagamento_id FK
+        int valor_centavos
+        int percentual_aplicado
+        text situacao "pendente | processado | recusado"
+    }
+    AUDITORIA {
+        int id PK
+        int ator_usuario_id FK
+        text acao
+        text entidade
+        int registro_id
+        text ocorrido_em
+    }
+    SESSAO {
+        int id PK
+        int usuario_id FK
+        text token_hash UK
+        text expira_em
+    }
+    TOKEN_ACESSO {
+        int id PK
+        int usuario_id FK
+        text finalidade
+        text token_hash UK
+        text expira_em
+    }
+    MENSAGEM {
+        int id PK
+        int usuario_id FK
+        int reserva_id FK
+        int auditoria_id FK
+        text tipo
+        text email_situacao "pendente | enviado | falhou"
+    }
+    COMUNICACAO_MARCO {
+        int id PK
+        int ultima_auditoria_id
     }
 ```
 
-Restrições conceituais: ocupação nunca excede a capacidade (RN-021); valores em centavos (RN-038);
-instantes em UTC (RN-039).
+## 2. Fluxo de reserva e retenção de vaga (Figura 2)
 
-## 2. Arquitetura por áreas
-
-Fonte: `docs/especificacao/01-VISAO-GERAL.md` e estado atual do código (AGT-001, `d65d64f`).
-
-```mermaid
-flowchart LR
-    V[Visitante] --> P[Área pública]
-    PA[Passageiro autenticado] --> AP[Área do passageiro]
-    AD[Administrador] --> AA[Área administrativa]
-    subgraph FE["Front-end (React + Vite + TypeScript)"]
-        P
-        AP
-        AA
-    end
-    FE -->|"/api (proxy em desenvolvimento)"| API["API Node.js (node:http)"]
-    API --> DB[("Banco relacional<br/>tecnologia a decidir na AGT-002")]
-```
-
-Hoje existe apenas a fundação: uma página inicial e a rota `GET /api/health`. As áreas e o banco são
-atividades futuras.
-
-## 3. Fluxo experimental
-
-Fonte: Seção 3.5 do TCC e `TCC/MODELO-REGISTRO-AGT.md`.
+Fonte: `docs/reservas.md`.
 
 ```mermaid
 flowchart TD
-    A[Instrução original escrita e aprovada pelo pesquisador] --> B[Registro AGT-XXX criado]
-    B --> C[Execução pelo agente: tentativa]
-    C --> D[Lint, tipos, testes e build]
-    D --> E[Relatório do agente]
-    E --> F[Avaliação humana]
-    F -->|correção pelo agente| C
-    F --> G{Classificação<br/>AP-1, AP-2, AP-3 ou RP}
-    G --> H[Registro em METRICAS.csv e ficha AGT]
-    H --> I[Commit]
+    A[Passageiro solicita a reserva] --> B{"Regras atendidas?<br/>vaga livre, ate 3 pendentes"}
+    B -- nao --> X[Nao criada - 409]
+    B -- sim --> C["Aguardando pagamento"]
+    C --> D["Checkout: retencao de 15 min<br/>(BEGIN IMMEDIATE)"]
+    D --> E{Vaga livre?}
+    E -- nao --> Y[409 sem_vagas]
+    E -- sim --> G{"Pago antes<br/>da expiracao?"}
+    G -- sim --> H["Retencao confirmada;<br/>vaga ocupada"]
+    G -- nao --> I["Retencao expirada;<br/>reserva segue Aguardando pagamento"]
+    I -- retoma --> D
+    I -- desiste --> K[Cancelada]
 ```
 
-## 4. Fluxos críticos (planejados)
+## 3. Fluxo de pagamento e confirmação (Figura 3)
 
-Fonte: `docs/especificacao/05-FLUXOS-E-ESTADOS.md` e `04-REGRAS-DE-NEGOCIO.md`. Ainda **não
-implementados** no experimento principal.
-
-### 4.1 Reserva e retenção de vagas
+Fonte: `docs/reservas.md`.
 
 ```mermaid
 flowchart TD
-    A[Passageiro autenticado escolhe a excursão] --> B{Há vaga disponível?}
-    B -- não --> X[Reserva não criada]
-    B -- sim --> C[Escolhe a modalidade de pagamento]
-    C --> D[Checkout com retenção temporária de vaga]
-    D --> E{Pagamento confirmado<br/>antes da expiração?}
-    E -- sim --> F[Retenção convertida em ocupação]
-    E -- não --> G[Retenção expirada; vaga liberada]
+    A{Modalidade} -- integral --> C["Parcela unica"]
+    A -- parcelada --> P1["1a parcela: metade,<br/>arredondada para baixo"]
+    C --> R{"Pagamento (exige<br/>retencao ativa)"}
+    P1 --> R
+    R -- recusado --> F["Falhou; nova tentativa<br/>enquanto a retencao estiver ativa"]
+    R -- aprovado --> V{"Vaga livre e<br/>antes da partida?"}
+    V -- nao --> PEN["Confirmado com pendencia<br/>administrativa"]
+    V -- sim --> OC["Transacao unica: pagamento,<br/>retencao e vaga confirmados"]
 ```
 
-Situações da reserva: `Aguardando pagamento` → `Pronto para embarque` → `Concluída`; `Cancelada` a
-partir de qualquer situação não final.
+## 4. Fluxo do pagamento parcelado e da inadimplência (Figura 4)
 
-### 4.2 Pagamento
+Fonte: `docs/reservas.md`.
 
 ```mermaid
 flowchart TD
-    A[Modalidade] --> B{Integral ou parcelado?}
-    B -- integral --> C[Confirmação do pagamento]
-    C --> D[Pronto para embarque]
-    B -- parcelado --> E[Confirmação da 1ª parcela: vaga ocupada]
-    E --> F{2ª parcela paga<br/>até a data-limite?}
-    F -- sim --> D
-    F -- não --> G[Vaga liberada; 1ª parcela não reembolsável]
+    A{"Modalidade da reserva<br/>com pagamento confirmado"} -- integral --> PR[Pronto para embarque]
+    A -- parcelada --> S{"2a parcela paga ate 23:59:59<br/>do prazo (Brasilia)?"}
+    S -- sim --> PR
+    S -- nao --> CI["Cancelada por inadimplencia;<br/>vaga liberada;<br/>1a parcela nao reembolsavel"]
 ```
 
-### 4.3 Cancelamento e reembolso
+## 5. Fluxo de cancelamento e reembolso (Figura 5)
+
+Fonte: `docs/cancelamentos.md`.
 
 ```mermaid
 flowchart TD
-    A[Cancelamento] --> B{Quem cancela?}
-    B -- organização --> C[Reembolso integral dos valores pagos]
-    B -- passageiro --> D{Antecedência}
-    D -- "2 semanas ou mais" --> E[100% do valor elegível]
-    D -- "entre 1 e 2 semanas" --> F[50% do valor elegível]
-    D -- "menos de 1 semana" --> G[Sem reembolso]
+    A["Cancelamento<br/>(somente antes da partida)"] --> B{Quem cancela?}
+    B -- organizacao --> C["Cancelamento da excursao em transacao unica,<br/>com justificativa e confirmacao;<br/>reembolso integral do valor pago"]
+    B -- passageiro --> D{"Antecedencia ate a partida<br/>(periodos exatos)"}
+    D -- "14 dias ou mais" --> E[100% do valor elegivel]
+    D -- "de 7 dias a menos de 14" --> F[50% do valor elegivel]
+    D -- "menos de 7 dias" --> G[Sem reembolso]
+    E --> H["Reembolso nasce pendente;<br/>administrador processa no provedor simulado"]
+    F --> H
+    C --> H
+    H --> I{Resultado}
+    I -- aprovado --> J["Reembolso processado;<br/>pagamento estornado se devolvido por inteiro"]
+    I -- recusado --> K[Reembolso recusado]
+    L["Parcelada com so a 1a parcela paga:<br/>cancela, libera a vaga e nao reembolsa"] -.-> G
 ```
-
-Percentuais: TCC, Seção 4.5.4. A primeira parcela de reserva parcelada não quitada permanece não
-reembolsável.

@@ -36,8 +36,7 @@ Usar SQLite via `node:sqlite` (módulo integrado do Node.js), sem ORM, na persis
 ## Consequências técnicas (análise do agente, não medida)
 
 Estas observações são conhecimento técnico geral sobre SQLite e **não foram testadas no projeto**.
-Devem ser conferidas na documentação oficial do SQLite e do Node.js ([A CONFERIR]) antes de
-citadas no TCC.
+A estabilidade do módulo `node:sqlite` foi conferida na documentação do Node.js (ver o último item).
 
 - **Concorrência de escrita:** o SQLite permite um único escritor por vez no mesmo banco; escritas
   concorrentes são serializadas. Isso simplifica a garantia de consistência, mas limita o
@@ -47,9 +46,8 @@ citadas no TCC.
   (concorrência) e RNF-009 (consistência). A estratégia exata é objeto da AGT-008.
 - **Implantação:** banco em arquivo local, sem servidor separado; adequado ao ambiente de
   desenvolvimento e de pesquisa, e a avaliar para um ambiente de produção com várias instâncias.
-- **Disponibilidade do módulo:** `node:sqlite` é módulo integrado do Node.js; a versão mínima e o
-  estágio de estabilidade devem ser conferidos na documentação do Node.js para a versão usada
-  ([A CONFERIR]).
+- **Disponibilidade do módulo:** `node:sqlite` é módulo integrado do Node.js, disponível desde a versão 22.5.0 e
+  marcado como *release candidate* (estabilidade 1.2) na documentação consultada (versões 25.8 e 27).
 
 ## Relação com o experimento principal
 

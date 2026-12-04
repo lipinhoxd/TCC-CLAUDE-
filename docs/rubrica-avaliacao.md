@@ -18,10 +18,10 @@ Não conta como nova tentativa: interrupção por limite de uso ou indisponibili
 com retomada sem reiniciar (TCC, Seção 5.5); respostas do pesquisador a perguntas do agente
 dentro da mesma execução.
 
-*Casos já registrados:* AGT-001 do piloto, 2 tentativas (segunda interação de retrabalho
-documental sobre a extensão dos arquivos metodológicos, fora dos critérios de aceitação, contada nas
-tentativas e não considerada instrução corretiva; classificação AP-1 mantida pelo pesquisador, com a
-interação nas métricas). AGT-001 do principal, 2 tentativas (a segunda refeita a pedido, com a mesma
+*Casos já registrados:* AGT-001 do piloto, 2 interações no total e 1 execução para fins de
+aceitação (a segunda é interação documental adicional sobre a extensão dos arquivos metodológicos,
+fora dos critérios de aceitação, contada nas tentativas e não considerada instrução corretiva;
+classificação AP-1 mantida pelo pesquisador, com a interação nas métricas). AGT-001 do principal, 2 tentativas (a segunda refeita a pedido, com a mesma
 instrução).
 
 **Intervenção humana.** Ato direto do pesquisador, durante a execução ou depois dela, necessário
@@ -56,7 +56,7 @@ prova ganho de produtividade.
 
 | Classe | Condição |
 | --- | --- |
-| **AP-1** | Verificações atendidas na primeira execução, sem nova instrução corretiva e sem intervenção direta. Retrabalho documental fora do escopo dos critérios de aceitação (por exemplo, a ampliação de arquivos metodológicos) é registrado como interação adicional e contado nas tentativas, mas não é considerado instrução corretiva. |
+| **AP-1** | Verificações atendidas na primeira execução, sem nova instrução corretiva e sem intervenção direta. Retrabalho documental fora do escopo dos critérios de aceitação (por exemplo, a ampliação de arquivos metodológicos) é registrado como interação documental adicional e contado nas tentativas, mas não é considerado instrução corretiva nem nova execução para fins de aceitação. A exceção foi definida após a coleta do piloto (decisão de 11/11/2026), sem reclassificação de nenhum registro. |
 | **AP-2** | Verificações atendidas após correções feitas pelo próprio agente em nova interação, sem intervenção direta. |
 | **AP-3** | As verificações foram atendidas com intervenção planejada de governança e coplanejamento prevista na instrução (decisões de arquitetura, segurança, escopo ou regras de negócio antes da codificação). |
 | **AP-4** | As verificações foram atendidas mediante intervenção corretiva do pesquisador para reparar falhas de execução, erros de código, alucinações ou desvios de escopo não corrigidos pelo agente. |

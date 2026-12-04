@@ -13,7 +13,7 @@ Durações são o **tempo de trabalho informado pelo Codex** quando não há hor
 
 | AGT | Atividade | Classe | Tentativas | Testes aprovados | Duração | Intervenção | Commit |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 001 | Fundação técnica | AP-1 | 2 (segunda: instrução corretiva sobre extensão dos arquivos metodológicos) | 6 | 8,52 min (início 10/09/2026 12:48:06) | Não (nova instrução registrada) | `7971f06` |
+| 001 | Fundação técnica | AP-1 | 2 interações (segunda: interação documental adicional sobre extensão dos arquivos metodológicos); 1 execução para fins de aceitação | 6 | 8,52 min (início 10/09/2026 12:48:06) | Não (interação documental adicional registrada) | `7971f06` |
 | 002 | Modelo de dados e persistência | AP-1 | 1 | 48 (47 na 1.ª execução) | 4,47 min (início 13:25:35) | Não | `08075d2` |
 | 003 | Cadastro, autenticação e controle de acesso | AP-1 | 1 | 103 | 18,58 min (início 13:57:02) | Não | `9f5c038` |
 | 004 | Estrutura pública | AP-1 | 1 (interrupção por limite de uso não contada) | 118 | [DADO NÃO REGISTRADO] (início 14:39:24) | Não | `41fba49` |
